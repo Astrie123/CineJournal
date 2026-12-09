@@ -6,7 +6,7 @@ const CINE_MOVIES = [
     director: "Francis Lawrence",
     genre: "Sci-Fi",
     mood: "Thrilling",
-    poster: "images/hungergames.jpg",
+    poster: "../hungergames.jpg",
     defaultRating: 5,
     synopsis: "Return to the world of Panem 24 years before the events of The Hunger Games, starting on the morning of the reaping of the 50th Hunger Games—the Second Quarter Quell."
   },
@@ -17,7 +17,7 @@ const CINE_MOVIES = [
     director: "Bong Joon-ho",
     genre: "Thriller",
     mood: "Mind-Bending",
-    poster: "images/parasite.jpg",
+    poster: "../Parasite.jpg",
     defaultRating: 5,
     synopsis: "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan."
   },
@@ -28,7 +28,7 @@ const CINE_MOVIES = [
     director: "Sidney Lumet",
     genre: "Drama",
     mood: "Intense",
-    poster: "images/12angrymen.jpg",
+    poster: "../12angrymen.jpg",
     defaultRating: 5,
     synopsis: "A dissenting juror in a murder trial slowly manages to convince the others that the case is not as obviously clear as it seemed in court."
   },
@@ -39,7 +39,7 @@ const CINE_MOVIES = [
     director: "Joaquim Dos Santos",
     genre: "Animation",
     mood: "Fun",
-    poster: "images/spiderverse.jpg",
+    poster: "../spiderverse.jpg",
     defaultRating: 5,
     synopsis: "Miles Morales catapults across the Multiverse, encountering a team of Spider-People charged with protecting its very existence."
   },
@@ -50,7 +50,7 @@ const CINE_MOVIES = [
     director: "Takashi Yamazaki",
     genre: "Action",
     mood: "Thrilling",
-    poster: "images/godzilla.jpg",
+    poster: "../godzilla.jpg",
     defaultRating: 4,
     synopsis: "Post-war Japan is at its lowest point when a new crisis emerges in the form of a giant monster baptized in the power of the atomic bomb."
   },
@@ -61,7 +61,7 @@ const CINE_MOVIES = [
     director: "Celine Song",
     genre: "Drama",
     mood: "Tearjerker",
-    poster: "images/pastlives.jpg",
+    poster: "../PastLives.jpg",
     defaultRating: 4,
     synopsis: "Nora and Hae Sung, two deeply connected childhood friends, are wrested apart after Nora's family emigrates from South Korea and reunite two decades later."
   }
