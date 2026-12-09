@@ -1,1 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineJournal | Browse by Genre</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">CineJournal</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="genre.html" class="active">Genre</a>
+      <select id="theme-switcher" class="theme-select" aria-label="Choose theme">
+        <option value="default">Letterboxd Default</option>
+        <option value="forest">Enchanted Forest</option>
+        <option value="cabaret">Cabaret</option>
+      </select>
+    </nav>
+  </header>
 
+  <main class="container">
+    <h1>Browse by Genre</h1>
+    <p class="subtitle">Filter movies by genre and click any film to rate or review it.</p>
+
+    <div class="genre-bar" id="genre-buttons">
+      <button class="genre-btn active" onclick="filterMovies('All', this)">All</button>
+      <button class="genre-btn" onclick="filterMovies('Action', this)">Action</button>
+      <button class="genre-btn" onclick="filterMovies('Sci-Fi', this)">Sci-Fi</button>
+      <button class="genre-btn" onclick="filterMovies('Drama', this)">Drama</button>
+      <button class="genre-btn" onclick="filterMovies('Thriller', this)">Thriller</button>
+      <button class="genre-btn" onclick="filterMovies('Animation', this)">Animation</button>
+    </div>
+
+    <h2 id="genre-heading">Showing: All Movies (6)</h2>
+    <div id="genre-movie-grid" class="movie-grid"></div>
+  </main>
+
+  <script src="js/movies.js"></script>
+  <script>
+    function renderGrid(list) {
+      const grid = document.getElementById("genre-movie-grid");
+      grid.innerHTML = list.map(movie => {
+        const data = getMovieData(movie);
+        return `
+          <div class="movie-card">
+            <img src="${movie.poster}" alt="${movie.title}">
+            <div class="movie-info">
+              <div class="movie-title">${movie.title}</div>
+              <div class="movie-meta">${movie.year} &bull; <span class="star-accent">&#9733; ${data.rating}/5</span> (${data.reviews.length})</div>
+              <span class="genre-badge">${movie.genre} &bull; ${movie.mood}</span>
+              <a href="review.html?movie=${movie.id}" class="btn-primary">Rate &amp; Review</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterMovies(genre, btn) {
+      document.querySelectorAll("#genre-buttons .genre-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+
+      const filtered = genre === "All"
+        ? CINE_MOVIES
+        : CINE_MOVIES.filter(m => m.genre === genre);
+
+      document.getElementById("genre-heading").textContent = `Showing: ${genre} Movies (${filtered.length})`;
+      renderGrid(filtered);
+    }
+
+    renderGrid(CINE_MOVIES);
+  </script>
+</body>
+</html>
