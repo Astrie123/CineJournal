@@ -348,3 +348,67 @@ a {
   letter-spacing: 1px;
   border: 1px solid #fbbf24;
 }
+
+/* ---------- Mobile Compact Layout (2-Column Grid) ---------- */
+@media (max-width: 600px) {
+  .navbar {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .logo {
+    font-size: 1.15rem;
+    gap: 6px;
+  }
+
+  .logo-img {
+    height: 28px;
+  }
+
+  .nav-links {
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .container {
+    padding: 18px 12px 40px;
+  }
+
+  .container h1 {
+    font-size: 1.45rem;
+  }
+
+  .container h2 {
+    font-size: 1.15rem;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .movie-info {
+    padding: 8px;
+    gap: 4px;
+  }
+
+  .movie-title {
+    font-size: 0.86rem;
+    line-height: 1.25;
+  }
+
+  .movie-meta {
+    font-size: 0.74rem;
+  }
+
+  .genre-badge {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+  }
+
+  .btn-primary,
+  .movie-info .genre-btn {
+    padding: 6px 8px;
+    font-size: 0.76rem;
+  }
+}
