@@ -1,1 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineJournal | Rate & Review</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    .detail-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .star-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .star-btn {
+      font-size: 26px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-btn:hover { transform: scale(1.15); }
+    .star-btn.filled { color: var(--star); }
+    .review-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .review-box input,
+    .review-box select,
+    .review-box textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 680px) {
+      .detail-layout { grid-template-columns: 1fr; }
+      .detail-poster { max-width: 200px; margin: 0 auto; display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">CineJournal</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="genre.html">Genre</a>
+      <select id="theme-switcher" class="theme-select" aria-label="Choose theme">
+        <option value="default">Letterboxd Default</option>
+        <option value="forest">Enchanted Forest</option>
+        <option value="cabaret">Cabaret</option>
+      </select>
+    </nav>
+  </header>
 
+  <main class="container">
+    <a href="genre.html" class="movie-meta">&larr; Back to Genre</a>
+
+    <div class="detail-layout">
+      <div>
+        <img id="detail-poster" class="detail-poster" src="" alt="Movie poster">
+        <div class="star-row" id="star-row"></div>
+        <p id="rating-text" class="movie-meta" style="text-align:center; margin-top:6px;"></p>
+      </div>
+
+      <div>
+        <h1 id="detail-title"></h1>
+        <p id="detail-meta" class="subtitle"></p>
+        <p id="detail-synopsis"></p>
+
+        <form id="review-form" class="review-box">
+          <h3>Write a Review</h3>
+          <input type="text" id="reviewer-name" placeholder="Your name" required>
+          <select id="reaction-tag">
+            <option value="Masterpiece">Reaction: Masterpiece</option>
+            <option value="Rewatchable">Reaction: Rewatchable</option>
+            <option value="Great Cast">Reaction: Great Cast</option>
+            <option value="Emotional">Reaction: Emotional</option>
+          </select>
+          <textarea id="review-input" rows="4" placeholder="Share your thoughts..." required></textarea>
+          <button type="submit" class="btn-primary" style="align-self:flex-start;">Post Review</button>
+        </form>
+
+        <div id="reviews-container" style="margin-top:20px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/movies.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const movieId = params.get("movie") || CINE_MOVIES[0].id;
+    const movie = CINE_MOVIES.find(m => m.id === movieId) || CINE_MOVIES[0];
+
+    document.title = `CineJournal | ${movie.title}`;
+    document.getElementById("detail-poster").src = movie.poster;
+    document.getElementById("detail-poster").alt = movie.title;
+    document.getElementById("detail-title").textContent = movie.title;
+    document.getElementById("detail-meta").textContent = `${movie.year} • Directed by ${movie.director} • ${movie.genre} (${movie.mood})`;
+    document.getElementById("detail-synopsis").textContent = movie.synopsis;
+
+    const storageKey = `cinejournal_movie_${movie.id}`;
+    let state = getMovieData(movie);
+
+    function renderStars() {
+      const row = document.getElementById("star-row");
+      row.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const span = document.createElement("span");
+        span.className = "star-btn" + (i <= state.rating ? " filled" : "");
+        span.textContent = "\u2605";
+        span.addEventListener("click", () => {
+          state.rating = i;
+          localStorage.setItem(storageKey, JSON.stringify(state));
+          renderStars();
+        });
+        row.appendChild(span);
+      }
+      document.getElementById("rating-text").textContent = `Your Rating: ${state.rating}/5`;
+    }
+
+    function renderReviews() {
+      const container = document.getElementById("reviews-container");
+      if (!state.reviews.length) {
+        container.innerHTML = `<p class="movie-meta">No reviews yet. Be the first to review ${movie.title}!</p>`;
+        return;
+      }
+      container.innerHTML = state.reviews.map(r => `
+        <div class="review-card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <strong>${r.name} <span class="genre-badge" style="margin-left:6px;">${r.tag}</span></strong>
+            <span class="star-accent">${"\u2605".repeat(r.rating)}${"\u2606".repeat(5 - r.rating)}</span>
+          </div>
+          <p>${r.text}</p>
+          <div class="movie-meta" style="margin-top:6px;">${r.date}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("review-form").addEventListener("submit", e => {
+      e.preventDefault();
+      state.reviews.unshift({
+        name: document.getElementById("reviewer-name").value.trim(),
+        tag: document.getElementById("reaction-tag").value,
+        text: document.getElementById("review-input").value.trim(),
+        rating: state.rating,
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      document.getElementById("review-input").value = "";
+      renderReviews();
+    });
+
+    renderStars();
+    renderReviews();
+  </script>
+</body>
+</html>
