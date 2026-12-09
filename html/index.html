@@ -1,1 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineJournal | Home</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">CineJournal</a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="genre.html">Genre</a>
+      <select id="theme-switcher" class="theme-select" aria-label="Choose theme">
+        <option value="default">Letterboxd Default</option>
+        <option value="forest">Enchanted Forest</option>
+        <option value="cabaret">Cabaret</option>
+      </select>
+    </nav>
+  </header>
 
+  <main class="container">
+    <h1>Welcome to CineJournal</h1>
+    <p class="subtitle">Track, rate, and review your favorite films across custom themes.</p>
+
+    <div class="genre-bar">
+      <a href="genre.html" class="btn-primary">Browse by Genre &amp; Mood</a>
+      <button id="random-watch-btn" class="genre-btn" type="button">Pick Random Watchlist Movie</button>
+    </div>
+
+    <p id="random-pick-result" class="subtitle"></p>
+
+    <h2>Featured Films</h2>
+    <div id="home-movie-grid" class="movie-grid"></div>
+  </main>
+
+  <script src="js/movies.js"></script>
+  <script>
+    function renderHome() {
+      const grid = document.getElementById("home-movie-grid");
+      const watchlist = getWatchlist();
+
+      grid.innerHTML = CINE_MOVIES.map(movie => {
+        const data = getMovieData(movie);
+        const inWatchlist = watchlist.includes(movie.id);
+        return `
+          <div class="movie-card">
+            <img src="${movie.poster}" alt="${movie.title}">
+            <div class="movie-info">
+              <div class="movie-title">${movie.title}</div>
+              <div class="movie-meta">${movie.year} &bull; <span class="star-accent">&#9733; ${data.rating}/5</span> (${data.reviews.length})</div>
+              <span class="genre-badge">${movie.genre} &bull; ${movie.mood}</span>
+              <a href="review.html?movie=${movie.id}" class="btn-primary">Rate &amp; Review</a>
+              <button type="button" class="genre-btn" onclick="handleWatchlist('${movie.id}')">
+                ${inWatchlist ? "In Watchlist &#10003;" : "+ Watchlist"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleWatchlist(id) {
+      toggleWatchlist(id);
+      renderHome();
+    }
+
+    document.getElementById("random-watch-btn").addEventListener("click", () => {
+      const list = getWatchlist();
+      const resultEl = document.getElementById("random-pick-result");
+      if (!list.length) {
+        resultEl.textContent = "Your watchlist is empty—add a few movies first!";
+        return;
+      }
+      const randomId = list[Math.floor(Math.random() * list.length)];
+      const picked = CINE_MOVIES.find(m => m.id === randomId);
+      resultEl.innerHTML = `Tonight's pick: <strong style="color:var(--accent);">${picked.title}</strong> — <a href="review.html?movie=${picked.id}" style="text-decoration:underline;">Open details</a>`;
+    });
+
+    renderHome();
+  </script>
+</body>
+</html>
