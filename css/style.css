@@ -1,7 +1,8 @@
-/* ---------- Theme Variables ---------- */
+/* ---------- 1. Letterboxd Default (Clean & Classic) ---------- */
 :root,
 [data-theme="default"] {
   --bg: #14181c;
+  --bg-pattern: none;
   --surface: #1f262e;
   --surface-hover: #29323d;
   --border: #2f3844;
@@ -11,32 +12,78 @@
   --accent-hover: #19ff6f;
   --accent-text: #0b0f14;
   --star: #00e054;
+  --font-main: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --card-radius: 10px;
+  --btn-radius: 999px;
+  --card-shadow: none;
+  --logo-glow: none;
+  --logo-before: "";
+  --logo-after: "";
 }
 
+/* ---------- 2. Enchanted Forest (Woodland & Storybook) ---------- */
 [data-theme="forest"] {
-  --bg: #0c1712;
-  --surface: #15261e;
-  --surface-hover: #1e352a;
-  --border: #284738;
+  --bg: #0a140f;
+  --bg-pattern:
+    radial-gradient(circle at 18% 12%, rgba(52, 211, 153, 0.14), transparent 42%),
+    radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.09), transparent 45%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(52, 211, 153, 0.03) 0px,
+      rgba(52, 211, 153, 0.03) 2px,
+      transparent 2px,
+      transparent 22px
+    );
+  --surface: #12231b;
+  --surface-hover: #1a3226;
+  --border: #2b5440;
   --text: #ecfdf5;
   --muted: #9ec5b2;
   --accent: #34d399;
   --accent-hover: #6ee7b7;
-  --accent-text: #062117;
+  --accent-text: #051b11;
   --star: #fbbf24;
+  --font-main: "Trebuchet MS", system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --card-radius: 18px;
+  --btn-radius: 16px 4px 16px 4px;
+  --card-shadow: 0 8px 22px rgba(4, 15, 10, 0.55), inset 0 1px 0 rgba(110, 231, 183, 0.15);
+  --logo-glow: 0 0 14px rgba(52, 211, 153, 0.45);
+  --logo-before: "\1F33F  ";
+  --logo-after: "  \1F343";
 }
 
+/* ---------- 3. Cabaret (Velvet Stage & Art Deco Marquee) ---------- */
 [data-theme="cabaret"] {
-  --bg: #170b12;
-  --surface: #26121d;
-  --surface-hover: #361929;
-  --border: #4d2239;
+  --bg: #14070e;
+  --bg-pattern:
+    radial-gradient(ellipse at 50% 0%, rgba(244, 63, 94, 0.22), transparent 55%),
+    radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.12), transparent 40%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(244, 63, 94, 0.04) 0px,
+      rgba(244, 63, 94, 0.04) 14px,
+      rgba(0, 0, 0, 0.14) 14px,
+      rgba(0, 0, 0, 0.14) 28px
+    );
+  --surface: #240e19;
+  --surface-hover: #331324;
+  --border: #b45309;
   --text: #fff1f5;
-  --muted: #d6a6b8;
+  --muted: #dfa8bc;
   --accent: #f43f5e;
   --accent-hover: #fb7185;
   --accent-text: #ffffff;
-  --star: #f59e0b;
+  --star: #fbbf24;
+  --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --card-radius: 4px;
+  --btn-radius: 2px;
+  --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(251, 191, 36, 0.25);
+  --logo-glow: 0 0 16px rgba(244, 63, 94, 0.6), 0 0 4px rgba(251, 191, 36, 0.5);
+  --logo-before: "\2726  ";
+  --logo-after: "  \2726";
 }
 
 /* ---------- Base Layout ---------- */
@@ -47,11 +94,18 @@
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-pattern);
+  background-attachment: fixed;
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-main);
   line-height: 1.5;
-  transition: background 0.25s ease, color 0.25s ease;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
 }
 
 a {
@@ -59,7 +113,7 @@ a {
   text-decoration: none;
 }
 
-/* ---------- Navbar & Theme Switcher ---------- */
+/* ---------- Navbar & Theme Logo Styling ---------- */
 .navbar {
   display: flex;
   flex-wrap: wrap;
@@ -69,13 +123,39 @@ a {
   padding: 14px 28px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
 .logo {
-  font-size: 1.35rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.5px;
   color: var(--accent);
+  text-shadow: var(--logo-glow);
+  transition: all 0.25s ease;
+}
+
+.logo::before {
+  content: var(--logo-before);
+}
+
+.logo::after {
+  content: var(--logo-after);
+}
+
+[data-theme="forest"] .logo {
+  font-style: italic;
+  letter-spacing: 0.8px;
+}
+
+[data-theme="cabaret"] .logo {
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: #fbbf24;
+  border-top: 1px solid rgba(251, 191, 36, 0.45);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.45);
+  padding: 2px 8px;
 }
 
 .nav-links {
@@ -100,14 +180,14 @@ a {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 6px 10px;
+  border-radius: var(--btn-radius);
+  padding: 6px 12px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-/* ---------- Main Container & Genre Filter ---------- */
+/* ---------- Main Container & Filter Buttons ---------- */
 .container {
   max-width: 1050px;
   margin: 0 auto;
@@ -130,12 +210,12 @@ a {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--btn-radius);
   padding: 7px 16px;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .genre-btn:hover {
@@ -148,7 +228,7 @@ a {
   border-color: var(--accent);
 }
 
-/* ---------- Movie Grid & Cards ---------- */
+/* ---------- Movie Grid & Theme-Specific Cards ---------- */
 .movie-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -159,16 +239,26 @@ a {
 .movie-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .movie-card:hover {
   transform: translateY(-4px);
   border-color: var(--accent);
+}
+
+[data-theme="forest"] .movie-card {
+  border-width: 1.5px;
+}
+
+[data-theme="cabaret"] .movie-card {
+  outline: 1px solid rgba(244, 63, 94, 0.35);
+  outline-offset: -5px;
 }
 
 .movie-card img {
@@ -187,6 +277,7 @@ a {
 }
 
 .movie-title {
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.98rem;
 }
@@ -205,7 +296,7 @@ a {
   align-self: flex-start;
   font-size: 0.75rem;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   background: var(--bg);
   color: var(--muted);
   border: 1px solid var(--border);
@@ -214,18 +305,24 @@ a {
 .btn-primary {
   display: inline-block;
   margin-top: auto;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--btn-radius);
   background: var(--accent);
   color: var(--accent-text);
   text-align: center;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, transform 0.15s ease;
 }
 
 .btn-primary:hover {
   background: var(--accent-hover);
+}
+
+[data-theme="cabaret"] .btn-primary {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 1px solid #fbbf24;
 }
