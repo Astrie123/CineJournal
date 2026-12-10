@@ -81,6 +81,39 @@
   <script src="../js/movies.js"></script>
   <script src="../js/auth.js"></script>
   <script>
+
+    function renderFavoritesShelf() {
+      const favIds = getFavorites();
+      const watchedIds = getWatchedList();
+      const watchlistIds = getWatchlist();
+
+      document.getElementById("stat-watched").textContent = watchedIds.length;
+      document.getElementById("stat-watchlist").textContent = watchlistIds.length;
+      document.getElementById("stat-favorites").textContent = favIds.length;
+
+      const grid = document.getElementById("favorites-grid");
+      const slots = [0, 1, 2, 3];
+
+      grid.innerHTML = slots.map(idx => {
+        const movie = CINE_MOVIES.find(m => m.id === favIds[idx]);
+        if (movie) {
+          return `
+            <a href="review.html?movie=${movie.id}" class="fav-slot filled" title="${movie.title}">
+              <img src="${movie.poster}" alt="${movie.title}">
+              <span class="fav-label">${movie.title}</span>
+            </a>
+          `;
+        }
+        return `
+          <div class="fav-slot empty">
+            <span>#${idx + 1} Empty Slot</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    renderFavoritesShelf();
+    
     function renderHome() {
       const grid = document.getElementById("home-movie-grid");
       const watchlist = getWatchlist();
