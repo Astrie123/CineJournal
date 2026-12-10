@@ -257,7 +257,7 @@ const CINE_MOVIES = [
     title: "The Colony",
     year: 2021,
     director: "Tim Fehlbaum",
-    genre: "hriller",
+    genre: "Thriller",
     mood: "Dark",
     poster: "../thecolony.jpg",
     defaultRating: 4,
@@ -286,4 +286,57 @@ function toggleWatchlist(movieId) {
   }
   localStorage.setItem("cinejournal_watchlist", JSON.stringify(list));
   return list;
+}
+
+function getWatchedList() {
+  return JSON.parse(localStorage.getItem("cinejournal_watched")) || [];
+}
+
+function toggleWatched(movieId) {
+  let list = getWatchedList();
+  if (list.includes(movieId)) {
+    list = list.filter(id => id !== movieId);
+  } else {
+    list.push(movieId);
+  }
+  localStorage.setItem("cinejournal_watched", JSON.stringify(list));
+  return list;
+}
+
+/* ---------- Top 4 Favorites ---------- */
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("cinejournal_favorites")) || [];
+}
+
+function toggleFavorite(movieId) {
+  let favs = getFavorites();
+  if (favs.includes(movieId)) {
+    favs = favs.filter(id => id !== movieId);
+  } else {
+    if (favs.length >= 4) {
+      return { ok: false, message: "You can only showcase up to 4 favorites. Remove one first!" };
+    }
+    favs.push(movieId);
+  }
+  localStorage.setItem("cinejournal_favorites", JSON.stringify(favs));
+  return { ok: true, favs };
+}
+
+/* ---------- Review Likes ---------- */
+function toggleReviewLike(movieId, reviewIndex) {
+  const key = `cinejournal_movie_${movieId}`;
+  const movie = CINE_MOVIES.find(m => m.id === movieId);
+  const saved = JSON.parse(localStorage.getItem(key)) || {
+    rating: movie ? movie.defaultRating : 4,
+    reviews: []
+  };
+
+  const review = saved.reviews[reviewIndex];
+  if (!review) return;
+
+  review.likes = (review.likes || 0) + (review.likedByMe ? -1 : 1);
+  review.likedByMe = !review.likedByMe;
+
+  localStorage.setItem(key, JSON.stringify(saved));
+  return saved.reviews;
 }
