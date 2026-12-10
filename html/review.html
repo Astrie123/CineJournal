@@ -186,6 +186,13 @@
       renderReviews();
     });
 
+    const activeUser = getCurrentUser();
+    const reviewerInput = document.getElementById("reviewer-name");
+    if (activeUser && reviewerInput) {
+      reviewerInput.value = activeUser.username;
+      reviewerInput.readOnly = true;
+    }
+
     renderStars();
     renderReviews();
   </script>
