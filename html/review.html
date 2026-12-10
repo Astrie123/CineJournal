@@ -65,6 +65,12 @@
       padding: 14px;
       margin-top: 12px;
     }
+    .review-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
     @media (max-width: 680px) {
       .detail-layout { grid-template-columns: 1fr; }
       .detail-poster { max-width: 200px; margin: 0 auto; display: block; }
@@ -74,9 +80,9 @@
 <body>
   <header class="navbar">
     <a href="index.html" class="logo">
-  <img src="../logo.png" alt="CineJournal logo" class="logo-img">
-  <span>CineJournal</span>
-</a>
+      <img src="../logo.png" alt="CineJournal logo" class="logo-img" style="height: 26px; width: auto;">
+      <span>CineJournal</span>
+    </a>
     <nav class="nav-links">
       <a href="index.html">Home</a>
       <a href="genre.html">Genre</a>
@@ -104,6 +110,14 @@
         <p id="detail-meta" class="subtitle"></p>
         <p id="detail-synopsis"></p>
 
+        <!-- Watched, Top 4 Favorites & Watchlist Buttons -->
+        <div class="movie-actions">
+          <button type="button" id="watched-btn" class="genre-btn">&#128065; Mark as Watched</button>
+          <button type="button" id="favorite-btn" class="genre-btn">&#9825; Add to Top 4</button>
+          <button type="button" id="watchlist-btn" class="genre-btn">+ Watchlist</button>
+        </div>
+        <p id="action-feedback" class="subtitle" style="margin:6px 0 0; min-height:20px;"></p>
+
         <form id="review-form" class="review-box">
           <h3>Write a Review</h3>
           <input type="text" id="reviewer-name" placeholder="Your name" required>
@@ -112,7 +126,7 @@
             <option value="Rewatchable">Reaction: Rewatchable</option>
             <option value="Great Cast">Reaction: Great Cast</option>
             <option value="Emotional">Reaction: Emotional</option>
-            <option value="Not Recomended">Reaction: Not Recommended</option>
+            <option value="Not Recommended">Reaction: Not Recommended</option>
             <option value="It's Okay">Reaction: It's Okay</option>
             <option value="More">Reaction: More</option>
           </select>
@@ -164,6 +178,49 @@
     const storageKey = `cinejournal_movie_${movie.id}`;
     let state = getMovieData(movie);
 
+    /* ---------- Watched, Top 4 & Watchlist Controls ---------- */
+    const watchedBtn = document.getElementById("watched-btn");
+    const favoriteBtn = document.getElementById("favorite-btn");
+    const watchlistBtn = document.getElementById("watchlist-btn");
+    const actionFeedback = document.getElementById("action-feedback");
+
+    function syncActionButtons() {
+      const isWatched = getWatchedList().includes(movie.id);
+      watchedBtn.innerHTML = isWatched ? "&#10003; Watched" : "&#128065; Mark as Watched";
+      watchedBtn.classList.toggle("active", isWatched);
+
+      const isFav = getFavorites().includes(movie.id);
+      favoriteBtn.innerHTML = isFav ? "&#9829; In Top 4 Favorites" : "&#9825; Add to Top 4";
+      favoriteBtn.classList.toggle("active", isFav);
+
+      const inWatchlist = getWatchlist().includes(movie.id);
+      watchlistBtn.innerHTML = inWatchlist ? "In Watchlist &#10003;" : "+ Watchlist";
+      watchlistBtn.classList.toggle("active", inWatchlist);
+    }
+
+    watchedBtn.addEventListener("click", () => {
+      toggleWatched(movie.id);
+      actionFeedback.textContent = "";
+      syncActionButtons();
+    });
+
+    favoriteBtn.addEventListener("click", () => {
+      const res = toggleFavorite(movie.id);
+      if (!res.ok) {
+        actionFeedback.textContent = res.message;
+      } else {
+        actionFeedback.textContent = "";
+        syncActionButtons();
+      }
+    });
+
+    watchlistBtn.addEventListener("click", () => {
+      toggleWatchlist(movie.id);
+      actionFeedback.textContent = "";
+      syncActionButtons();
+    });
+
+    /* ---------- Star Rating ---------- */
     function renderStars() {
       const row = document.getElementById("star-row");
       row.innerHTML = "";
@@ -181,20 +238,34 @@
       document.getElementById("rating-text").textContent = `Your Rating: ${state.rating}/5`;
     }
 
+    /* ---------- Reviews & Review Likes ---------- */
+    function handleLikeReview(index) {
+      const updated = toggleReviewLike(movie.id, index);
+      if (updated) {
+        state.reviews = updated;
+        renderReviews();
+      }
+    }
+
     function renderReviews() {
       const container = document.getElementById("reviews-container");
       if (!state.reviews.length) {
         container.innerHTML = `<p class="movie-meta">No reviews yet. Be the first to review ${movie.title}!</p>`;
         return;
       }
-      container.innerHTML = state.reviews.map(r => `
+      container.innerHTML = state.reviews.map((r, index) => `
         <div class="review-card">
           <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
             <strong>${r.name} <span class="genre-badge" style="margin-left:6px;">${r.tag}</span></strong>
             <span class="star-accent">${"\u2605".repeat(r.rating)}${"\u2606".repeat(5 - r.rating)}</span>
           </div>
           <p>${r.text}</p>
-          <div class="movie-meta" style="margin-top:6px;">${r.date}</div>
+          <div class="review-footer-row">
+            <span class="movie-meta">${r.date}</span>
+            <button type="button" class="like-btn ${r.likedByMe ? "liked" : ""}" onclick="handleLikeReview(${index})">
+              ${r.likedByMe ? "&#9829;" : "&#9825;"} ${r.likes || 0}
+            </button>
+          </div>
         </div>
       `).join("");
     }
@@ -206,7 +277,9 @@
         tag: document.getElementById("reaction-tag").value,
         text: document.getElementById("review-input").value.trim(),
         rating: state.rating,
-        date: new Date().toLocaleDateString()
+        date: new Date().toLocaleDateString(),
+        likes: 0,
+        likedByMe: false
       });
       localStorage.setItem(storageKey, JSON.stringify(state));
       document.getElementById("review-input").value = "";
@@ -220,6 +293,7 @@
       reviewerInput.readOnly = true;
     }
 
+    syncActionButtons();
     renderStars();
     renderReviews();
   </script>
