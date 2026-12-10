@@ -36,10 +36,26 @@
 
     <p id="random-pick-result" class="subtitle"></p>
 
+    <!-- Stats + Top 4 Favorites Showcase -->
+    <section class="profile-shelf">
+      <div class="shelf-header">
+        <div>
+          <h2>Top 4 Favorites</h2>
+          <p class="subtitle" style="margin:0;">Open any film to pin it to your Top 4 or mark it as Watched.</p>
+        </div>
+        <div class="diary-stats" id="diary-stats">
+          <span>Watched: <strong id="stat-watched">0</strong></span>
+          <span>Watchlist: <strong id="stat-watchlist">0</strong></span>
+          <span>Favorites: <strong id="stat-favorites">0</strong>/4</span>
+        </div>
+      </div>
+      <div id="favorites-grid" class="favorites-grid"></div>
+    </section>
+
     <h2>Featured Films</h2>
     <div id="home-movie-grid" class="movie-grid"></div>
   </main>
-
+  
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
