@@ -10,9 +10,9 @@
 <body>
   <header class="navbar">
     <a href="index.html" class="logo">
-  <img src="../logo.png" alt="CineJournal logo" class="footer-logo-img" style="height: 26px; width: auto;">
-  <span>CineJournal</span>
-</a>
+      <img src="../logo.png" alt="CineJournal logo" class="logo-img" style="height: 26px; width: auto;">
+      <span>CineJournal</span>
+    </a>
     <nav class="nav-links">
       <a href="index.html" class="active">Home</a>
       <a href="genre.html">Genre</a>
@@ -41,7 +41,7 @@
       <div class="shelf-header">
         <div>
           <h2>Top 4 Favorites</h2>
-          <p class="subtitle" style="margin:0;">Open any film to pin it to your Top 4 or mark it as Watched.</p>
+          <p class="subtitle" style="margin:0;">Open any film to pin it to your Top 4, or click &times; to clear a slot.</p>
         </div>
         <div class="diary-stats" id="diary-stats">
           <span>Watched: <strong id="stat-watched">0</strong></span>
@@ -52,15 +52,28 @@
       <div id="favorites-grid" class="favorites-grid"></div>
     </section>
 
-    <h2>Featured Films</h2>
+    <!-- Search & Sort Controls -->
+    <div class="catalog-toolbar">
+      <h2 style="margin:0;">Featured Films</h2>
+      <div class="search-sort-group">
+        <input type="search" id="movie-search-input" class="search-input" placeholder="Search title, director, or genre..." aria-label="Search movies">
+        <select id="movie-sort-select" class="theme-select" aria-label="Sort movies">
+          <option value="default">Sort: Featured</option>
+          <option value="rating-desc">Highest Rated</option>
+          <option value="year-desc">Newest First</option>
+          <option value="title-asc">Title (A–Z)</option>
+        </select>
+      </div>
+    </div>
+
     <div id="home-movie-grid" class="movie-grid"></div>
   </main>
-  
+
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
         <a href="index.html" class="footer-logo">
-          <img src="../logo.png" alt="CineJournal logo" class="footer-logo-img">
+          <img src="../logo.png" alt="CineJournal logo" class="footer-logo-img" style="height: 26px; width: auto;">
           <span>CineJournal</span>
         </a>
         <p class="footer-tagline">Track films, log reviews, and curate your personal watchlist.</p>
@@ -81,6 +94,10 @@
   <script src="../js/movies.js"></script>
   <script src="../js/auth.js"></script>
   <script>
+    function removeFavoriteSlot(movieId) {
+      toggleFavorite(movieId);
+      renderFavoritesShelf();
+    }
 
     function renderFavoritesShelf() {
       const favIds = getFavorites();
@@ -98,10 +115,13 @@
         const movie = CINE_MOVIES.find(m => m.id === favIds[idx]);
         if (movie) {
           return `
-            <a href="review.html?movie=${movie.id}" class="fav-slot filled" title="${movie.title}">
-              <img src="${movie.poster}" alt="${movie.title}">
-              <span class="fav-label">${movie.title}</span>
-            </a>
+            <div class="fav-slot filled">
+              <button type="button" class="fav-remove-btn" title="Remove from Top 4" onclick="removeFavoriteSlot('${movie.id}')">&times;</button>
+              <a href="review.html?movie=${movie.id}" style="display:block; width:100%; height:100%;" title="${movie.title}">
+                <img src="${movie.poster}" alt="${movie.title}">
+                <span class="fav-label">${movie.title}</span>
+              </a>
+            </div>
           `;
         }
         return `
@@ -112,21 +132,45 @@
       }).join("");
     }
 
-    renderFavoritesShelf();
-    
     function renderHome() {
       const grid = document.getElementById("home-movie-grid");
       const watchlist = getWatchlist();
+      const watched = getWatchedList();
+      const query = document.getElementById("movie-search-input").value.trim().toLowerCase();
+      const sortBy = document.getElementById("movie-sort-select").value;
 
-      grid.innerHTML = CINE_MOVIES.map(movie => {
+      let filtered = CINE_MOVIES.filter(m =>
+        m.title.toLowerCase().includes(query) ||
+        m.director.toLowerCase().includes(query) ||
+        m.genre.toLowerCase().includes(query)
+      );
+
+      if (sortBy === "rating-desc") {
+        filtered.sort((a, b) => getMovieData(b).rating - getMovieData(a).rating);
+      } else if (sortBy === "year-desc") {
+        filtered.sort((a, b) => b.year - a.year);
+      } else if (sortBy === "title-asc") {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p class="subtitle">No films matched "${query}".</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(movie => {
         const data = getMovieData(movie);
         const inWatchlist = watchlist.includes(movie.id);
+        const isWatched = watched.includes(movie.id);
         return `
           <div class="movie-card">
             <img src="${movie.poster}" alt="${movie.title}">
             <div class="movie-info">
               <div class="movie-title">${movie.title}</div>
-              <div class="movie-meta">${movie.year} &bull; <span class="star-accent">&#9733; ${data.rating}/5</span> (${data.reviews.length})</div>
+              <div class="movie-meta">
+                ${movie.year} &bull; <span class="star-accent">&#9733; ${data.rating}/5</span> (${data.reviews.length})
+                ${isWatched ? ' &bull; <span class="star-accent">&#10003; Watched</span>' : ""}
+              </div>
               <span class="genre-badge">${movie.genre} &bull; ${movie.mood}</span>
               <a href="review.html?movie=${movie.id}" class="btn-primary">Rate &amp; Review</a>
               <button type="button" class="genre-btn" onclick="handleWatchlist('${movie.id}')">
@@ -140,8 +184,12 @@
 
     function handleWatchlist(id) {
       toggleWatchlist(id);
+      renderFavoritesShelf();
       renderHome();
     }
+
+    document.getElementById("movie-search-input").addEventListener("input", renderHome);
+    document.getElementById("movie-sort-select").addEventListener("change", renderHome);
 
     document.getElementById("random-watch-btn").addEventListener("click", () => {
       const list = getWatchlist();
@@ -155,6 +203,7 @@
       resultEl.innerHTML = `Tonight's pick: <strong style="color:var(--accent);">${picked.title}</strong> — <a href="review.html?movie=${picked.id}" style="text-decoration:underline;">Open details</a>`;
     });
 
+    renderFavoritesShelf();
     renderHome();
   </script>
 </body>
