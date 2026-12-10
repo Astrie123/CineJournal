@@ -1,52 +1,76 @@
-const AUTH_USERS_KEY = "cinejournal_users";
+// Firebase keeps the real session. This copy lets pages read the user immediately.
 const AUTH_SESSION_KEY = "cinejournal_current_user";
-
-function getUsers() {
-  return JSON.parse(localStorage.getItem(AUTH_USERS_KEY)) || [];
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey: "AIzaSyCnWhWjXV_aUR3V1coE1fPmJ1UEhA7m0dc",
+    authDomain: "wonder6-7cc49.firebaseapp.com",
+    projectId: "wonder6-7cc49",
+    appId: "1:478265573233:web:62941c5256a2bf46d280d0"
+  });
 }
+const auth = firebase.auth();
 
 function getCurrentUser() {
   return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY));
 }
 
-function registerUser(username, email, password) {
-  const users = getUsers();
-  const cleanUser = username.trim();
-  const cleanEmail = email.trim().toLowerCase();
-
-  if (users.some(u => u.email === cleanEmail)) {
-    return { ok: false, message: "An account with this email already exists." };
+function saveSession(user) {
+  if (user) {
+    const username = user.displayName || user.email.split("@")[0];
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username, email: user.email }));
+  } else {
+    localStorage.removeItem(AUTH_SESSION_KEY);
   }
-  if (users.some(u => u.username.toLowerCase() === cleanUser.toLowerCase())) {
-    return { ok: false, message: "That username is already taken." };
-  }
-
-  const newUser = { username: cleanUser, email: cleanEmail, password };
-  users.push(newUser);
-  localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username: cleanUser, email: cleanEmail }));
-  return { ok: true };
+  updateAuthNav();
 }
 
-function loginUser(identifier, password) {
-  const users = getUsers();
-  const key = identifier.trim().toLowerCase();
-  const match = users.find(
-    u => (u.email === key || u.username.toLowerCase() === key) && u.password === password
-  );
-
-  if (!match) {
-    return { ok: false, message: "Invalid username/email or password." };
-  }
-
-  localStorage.setItem(
-    AUTH_SESSION_KEY,
-    JSON.stringify({ username: match.username, email: match.email })
-  );
-  return { ok: true };
+function authErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use": "An account with this email already exists.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/invalid-credential": "Invalid email or password.",
+    "auth/user-not-found": "Invalid email or password.",
+    "auth/wrong-password": "Invalid email or password.",
+    "auth/too-many-requests": "Too many attempts. Please wait and try again.",
+    "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase.",
+    "auth/network-request-failed": "Network error. Check your connection."
+  };
+  return messages[error.code] || error.message;
 }
 
-function logoutUser() {
+async function registerUser(username, email, password) {
+  try {
+    const { user } = await auth.createUserWithEmailAndPassword(email.trim(), password);
+    await user.updateProfile({ displayName: username.trim() });
+    saveSession(user);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: authErrorMessage(error) };
+  }
+}
+
+async function loginUser(email, password) {
+  try {
+    const { user } = await auth.signInWithEmailAndPassword(email.trim(), password);
+    saveSession(user);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: authErrorMessage(error) };
+  }
+}
+
+async function resetPassword(email) {
+  try {
+    await auth.sendPasswordResetEmail(email.trim());
+    return { ok: true, message: "If that email has an account, a reset link is on its way. Check spam too." };
+  } catch (error) {
+    return { ok: false, message: authErrorMessage(error) };
+  }
+}
+
+async function logoutUser() {
+  await auth.signOut();
   localStorage.removeItem(AUTH_SESSION_KEY);
   window.location.href = "index.html";
 }
@@ -58,9 +82,10 @@ function updateAuthNav() {
   const user = getCurrentUser();
   if (user) {
     authSlot.innerHTML = `
-      <span class="nav-user-badge">@${user.username}</span>
+      <span class="nav-user-badge"></span>
       <a href="#" id="logout-link">Log Out</a>
     `;
+    authSlot.querySelector(".nav-user-badge").textContent = "@" + user.username;
     document.getElementById("logout-link").addEventListener("click", e => {
       e.preventDefault();
       logoutUser();
@@ -72,19 +97,5 @@ function updateAuthNav() {
 }
 
 document.addEventListener("DOMContentLoaded", updateAuthNav);
+auth.onAuthStateChanged(saveSession);
 
-function resetPassword(identifier, newPassword) {
-  const users = getUsers();
-  const key = identifier.trim().toLowerCase();
-  const idx = users.findIndex(
-    u => u.email === key || u.username.toLowerCase() === key
-  );
-
-  if (idx === -1) {
-    return { ok: false, message: "No account found with that username or email." };
-  }
-
-  users[idx].password = newPassword;
-  localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-  return { ok: true, message: "Password updated! You can log in with your new password now." };
-}
