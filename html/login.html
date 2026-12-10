@@ -96,7 +96,7 @@
 <body>
   <header class="navbar">
     <a href="index.html" class="logo">
-      <img src="logo.png" alt="CineJournal logo" class="logo-img" style="height: 26px; width: auto;">
+      <img src="../logo.png" alt="CineJournal logo" class="logo-img" style="height: 26px; width: auto;">
       <span>CineJournal</span>
     </a>
     <nav class="nav-links">
@@ -183,7 +183,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <a href="index.html" class="footer-logo">
-          <img src="logo.png" alt="CineJournal logo" class="footer-logo-img" style="height: 26px; width: auto;">
+          <img src="../logo.png" alt="CineJournal logo" class="footer-logo-img" style="height: 26px; width: auto;">
           <span>CineJournal</span>
         </a>
         <p class="footer-tagline">Track films, log reviews, and curate your personal watchlist.</p>
@@ -251,59 +251,3 @@
         document.getElementById("login-password").value
       );
       if (res.ok) {
-        window.location.href = "index.html";
-      } else {
-        document.getElementById("login-error").textContent = res.message;
-      }
-    });
-
-    signupForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const res = registerUser(
-        document.getElementById("signup-username").value,
-        document.getElementById("signup-email").value,
-        document.getElementById("signup-password").value
-      );
-      if (res.ok) {
-        window.location.href = "index.html";
-      } else {
-        document.getElementById("signup-error").textContent = res.message;
-      }
-    });
-
-    forgotForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const msgEl = document.getElementById("forgot-msg");
-      const newPass = document.getElementById("forgot-new-password").value;
-      const confirmPass = document.getElementById("forgot-confirm-password").value;
-
-      if (newPass !== confirmPass) {
-        msgEl.classList.remove("success");
-        msgEl.textContent = "New passwords do not match.";
-        return;
-      }
-
-      const res = resetPassword(
-        document.getElementById("forgot-identifier").value,
-        newPass
-      );
-
-      if (res.ok) {
-        msgEl.classList.add("success");
-        msgEl.textContent = res.message;
-        document.getElementById("login-identifier").value =
-          document.getElementById("forgot-identifier").value.trim();
-        document.getElementById("login-password").value = "";
-        forgotForm.reset();
-        setTimeout(() => {
-          showLoginView();
-          document.getElementById("login-error").textContent = "";
-        }, 1200);
-      } else {
-        msgEl.classList.remove("success");
-        msgEl.textContent = res.message;
-      }
-    });
-  </script>
-</body>
-</html>
