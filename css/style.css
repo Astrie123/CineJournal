@@ -412,6 +412,7 @@ a {
     font-size: 0.76rem;
   }
 }
+
 #nav-auth-slot {
   display: inline-flex;
   align-items: center;
@@ -438,7 +439,6 @@ main.container {
 .site-footer {
   background: var(--surface);
   border-top: 1px solid var(--border);
-  box-shadow: var(--card-shadow);
   margin-top: 40px;
   padding: 28px 20px 20px;
   color: var(--muted);
