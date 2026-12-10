@@ -1,1 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineJournal | Watched &amp; Watchlist</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/theme.js"></script>
+  <style>
+    .diary-section {
+      margin-top: 28px;
+    }
+    .diary-section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="CineJournal logo" class="logo-img" style="height: 26px; width: auto;">
+      <span>CineJournal</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="genre.html">Genre</a>
+      <a href="diary.html" class="active">Diary &amp; Watchlist</a>
+      <span id="nav-auth-slot"></span>
+      <select id="theme-switcher" class="theme-select" aria-label="Choose theme">
+        <option value="default">CineJournal Default</option>
+        <option value="forest">Enchanted Forest</option>
+        <option value="cabaret">Cabaret</option>
+      </select>
+    </nav>
+  </header>
 
+  <main class="container">
+    <div class="shelf-header">
+      <div>
+        <h1>Watched &amp; Watchlist</h1>
+        <p class="subtitle" style="margin:0;">Manage films you have already watched and films queued up for later.</p>
+      </div>
+      <div class="diary-stats" id="diary-stats">
+        <span>Watched: <strong id="stat-watched">0</strong></span>
+        <span>Watchlist: <strong id="stat-watchlist">0</strong></span>
+        <span>Favorites: <strong id="stat-favorites">0</strong>/4</span>
+      </div>
+    </div>
+
+    <div class="genre-bar" style="margin-top:16px;">
+      <button type="button" id="diary-random-btn" class="btn-primary">Pick Random from Watchlist</button>
+      <a href="genre.html" class="genre-btn">Browse More Films</a>
+    </div>
+    <p id="diary-random-result" class="subtitle"></p>
+
+    <!-- Watchlist Section -->
+    <section class="diary-section">
+      <div class="diary-section-header">
+        <h2>Watchlist (<span id="watchlist-count">0</span>)</h2>
+      </div>
+      <div id="watchlist-grid" class="movie-grid"></div>
+    </section>
+
+    <!-- Watched Section -->
+    <section class="diary-section">
+      <div class="diary-section-header">
+        <h2>Watched (<span id="watched-count">0</span>)</h2>
+      </div>
+      <div id="watched-grid" class="movie-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo">
+          <img src="logo.png" alt="CineJournal logo" class="footer-logo-img" style="height: 26px; width: auto;">
+          <span>CineJournal</span>
+        </a>
+        <p class="footer-tagline">Track films, log reviews, and curate your personal watchlist.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="genre.html">Browse by Genre</a>
+        <a href="diary.html">Diary &amp; Watchlist</a>
+        <a href="login.html">Log In / Sign Up</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 CineJournal. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="../js/movies.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    function buildMovieCard(movie, mode) {
+      const data = getMovieData(movie);
+      const isWatched = getWatchedList().includes(movie.id);
+      const inWatchlist = getWatchlist().includes(movie.id);
+
+      const primaryActionBtn = mode === "watchlist"
+        ? `<button type="button" class="genre-btn" onclick="moveToWatched('${movie.id}')">&#10003; Mark Watched</button>`
+        : `<button type="button" class="genre-btn" onclick="handleToggleWatchlist('${movie.id}')">${inWatchlist ? "In Watchlist &#10003;" : "+ Watchlist"}</button>`;
+
+      const secondaryActionBtn = mode === "watchlist"
+        ? `<button type="button" class="delete-review-btn" onclick="handleToggleWatchlist('${movie.id}')">Remove</button>`
+        : `<button type="button" class="delete-review-btn" onclick="handleToggleWatched('${movie.id}')">Unmark Watched</button>`;
+
+      return `
+        <div class="movie-card">
+          <img src="${movie.poster}" alt="${movie.title}">
+          <div class="movie-info">
+            <div class="movie-title">${movie.title}</div>
+            <div class="movie-meta">
+              ${movie.year} &bull; <span class="star-accent">&#9733; ${data.rating}/5</span> (${data.reviews.length})
+              ${isWatched ? ' &bull; <span class="star-accent">&#10003; Watched</span>' : ""}
+            </div>
+            <span class="genre-badge">${movie.genre} &bull; ${movie.mood}</span>
+            <a href="review.html?movie=${movie.id}" class="btn-primary">Rate &amp; Review</a>
+            ${primaryActionBtn}
+            ${secondaryActionBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDiaryPage() {
+      const watchlistIds = getWatchlist();
+      const watchedIds = getWatchedList();
+      const favIds = getFavorites();
+
+      document.getElementById("stat-watched").textContent = watchedIds.length;
+      document.getElementById("stat-watchlist").textContent = watchlistIds.length;
+      document.getElementById("stat-favorites").textContent = favIds.length;
+      document.getElementById("watchlist-count").textContent = watchlistIds.length;
+      document.getElementById("watched-count").textContent = watchedIds.length;
+
+      const watchlistMovies = watchlistIds
+        .map(id => CINE_MOVIES.find(m => m.id === id))
+        .filter(Boolean);
+
+      const watchedMovies = watchedIds
+        .map(id => CINE_MOVIES.find(m => m.id === id))
+        .filter(Boolean);
+
+      const watchlistGrid = document.getElementById("watchlist-grid");
+      const watchedGrid = document.getElementById("watched-grid");
+
+      watchlistGrid.innerHTML = watchlistMovies.length
+        ? watchlistMovies.map(m => buildMovieCard(m, "watchlist")).join("")
+        : `<p class="subtitle">Your watchlist is empty. Add films from Home, Genre, or any movie review page.</p>`;
+
+      watchedGrid.innerHTML = watchedMovies.length
+        ? watchedMovies.map(m => buildMovieCard(m, "watched")).join("")
+        : `<p class="subtitle">No watched films yet. Mark a movie as watched on its review page or move one over from your watchlist.</p>`;
+    }
+
+    function handleToggleWatchlist(movieId) {
+      toggleWatchlist(movieId);
+      renderDiaryPage();
+    }
+
+    function handleToggleWatched(movieId) {
+      toggleWatched(movieId);
+      renderDiaryPage();
+    }
+
+    function moveToWatched(movieId) {
+      if (!getWatchedList().includes(movieId)) {
+        toggleWatched(movieId);
+      }
+      if (getWatchlist().includes(movieId)) {
+        toggleWatchlist(movieId);
+      }
+      renderDiaryPage();
+    }
+
+    document.getElementById("diary-random-btn").addEventListener("click", () => {
+      const ids = getWatchlist();
+      const resultEl = document.getElementById("diary-random-result");
+      if (!ids.length) {
+        resultEl.textContent = "Your watchlist is empty—add a few movies first!";
+        return;
+      }
+      const randomId = ids[Math.floor(Math.random() * ids.length)];
+      const picked = CINE_MOVIES.find(m => m.id === randomId);
+      if (!picked) return;
+      resultEl.innerHTML = `Tonight's pick: <strong style="color:var(--accent);">${picked.title}</strong> — <a href="review.html?movie=${picked.id}" style="text-decoration:underline;">Open details</a>`;
+    });
+
+    renderDiaryPage();
+  </script>
+</body>
+</html>
