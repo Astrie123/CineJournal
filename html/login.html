@@ -6,6 +6,9 @@
   <title>CineJournal | Log In or Sign Up</title>
   <link rel="stylesheet" href="../css/style.css">
   <script src="../js/theme.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
   <script src="../js/auth.js"></script>
   <style>
     .auth-wrapper {
@@ -124,8 +127,8 @@
         <h2>Welcome Back</h2>
         <p class="subtitle" style="margin:0 0 6px;">Sign in to manage your film diary and reviews.</p>
         <label>
-          Username or Email
-          <input type="text" id="login-identifier" placeholder="cinephile or you@email.com" required>
+          Email
+          <input type="email" id="login-identifier" placeholder="you@email.com" required>
         </label>
         <label>
           Password
@@ -159,21 +162,13 @@
       <!-- Forgot Password Form -->
       <form id="forgot-form" class="auth-form hidden">
         <h2>Reset Password</h2>
-        <p class="subtitle" style="margin:0 0 6px;">Enter your account username or email to set a new password.</p>
+        <p class="subtitle" style="margin:0 0 6px;">Enter your email and we'll send you a reset link.</p>
         <label>
-          Username or Email
-          <input type="text" id="forgot-identifier" placeholder="cinephile or you@email.com" required>
-        </label>
-        <label>
-          New Password
-          <input type="password" id="forgot-new-password" placeholder="At least 6 characters" required minlength="6">
-        </label>
-        <label>
-          Confirm New Password
-          <input type="password" id="forgot-confirm-password" placeholder="Repeat new password" required minlength="6">
+          Email
+          <input type="email" id="forgot-identifier" placeholder="you@email.com" required>
         </label>
         <p id="forgot-msg" class="auth-msg"></p>
-        <button type="submit" class="btn-primary">Update Password</button>
+        <button type="submit" class="btn-primary">Send Reset Link</button>
         <button type="button" id="back-to-login-btn" class="link-btn">&larr; Back to Log In</button>
       </form>
     </div>
@@ -244,10 +239,37 @@
     openForgotBtn.addEventListener("click", showForgotView);
     backToLoginBtn.addEventListener("click", showLoginView);
 
-    loginForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const res = loginUser(
-        document.getElementById("login-identifier").value,
-        document.getElementById("login-password").value
-      );
-      if (res.ok) {
+    function bindForm(form, msgId, action) {
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const msg = document.getElementById(msgId);
+        const button = form.querySelector('button[type="submit"]');
+        msg.textContent = "";
+        msg.classList.remove("success");
+        button.disabled = true;
+
+        const res = await action();
+        button.disabled = false;
+
+        if (!res.ok) {
+          msg.textContent = res.message;
+        } else if (res.message) {
+          msg.textContent = res.message;
+          msg.classList.add("success");
+        } else {
+          window.location.href = "index.html";
+        }
+      });
+    }
+
+    const val = id => document.getElementById(id).value;
+
+    bindForm(loginForm, "login-error", () =>
+      loginUser(val("login-identifier"), val("login-password")));
+    bindForm(signupForm, "signup-error", () =>
+      registerUser(val("signup-username"), val("signup-email"), val("signup-password")));
+    bindForm(forgotForm, "forgot-msg", () =>
+      resetPassword(val("forgot-identifier")));
+  </script>
+</body>
+</html>
