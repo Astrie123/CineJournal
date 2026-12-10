@@ -412,3 +412,14 @@ a {
     font-size: 0.76rem;
   }
 }
+#nav-auth-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-user-badge {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
