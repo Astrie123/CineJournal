@@ -168,14 +168,7 @@
     const movieId = params.get("movie") || CINE_MOVIES[0].id;
     const movie = CINE_MOVIES.find(m => m.id === movieId) || CINE_MOVIES[0];
 
-    document.title = `CineJournal | ${movie.title}`;
-    document.getElementById("detail-poster").src = movie.poster;
-    document.getElementById("detail-poster").alt = movie.title;
-    document.getElementById("detail-title").textContent = movie.title;
-    document.getElementById("detail-meta").textContent = `${movie.year} • Directed by ${movie.director} • ${movie.genre} (${movie.mood})`;
-    document.getElementById("detail-synopsis").textContent = movie.synopsis;
-
-    const storageKey = `cinejournal_movie_${movie.id}`;
+    document.title = `CineJournal | ${movie.title}`; document.getElementById("detail-poster").src = movie.poster; document.getElementById("detail-poster").alt = movie.title; document.getElementById("detail-title").textContent = movie.title; document.getElementById("detail-meta").textContent = `${movie.year} • Directed by ${movie.director} •${movie.genre} (${movie.mood})`; document.getElementById("detail-synopsis").textContent = movie.synopsis;  const storageKey = `cinejournal_movie_${movie.id}`;
     let state = getMovieData(movie);
 
     /* ---------- Watched, Top 4 & Watchlist Controls ---------- */
@@ -238,7 +231,7 @@
       document.getElementById("rating-text").textContent = `Your Rating: ${state.rating}/5`;
     }
 
-    /* ---------- Reviews & Review Likes ---------- */
+    /* ---------- Reviews, Likes & Delete ---------- */
     function handleLikeReview(index) {
       const updated = toggleReviewLike(movie.id, index);
       if (updated) {
@@ -247,27 +240,38 @@
       }
     }
 
+    function handleDeleteReview(index) {
+      state.reviews = deleteReview(movie.id, index);
+      renderReviews();
+    }
+
     function renderReviews() {
       const container = document.getElementById("reviews-container");
+      const currentUser = typeof getCurrentUser === "function" ? getCurrentUser() : null;
+
       if (!state.reviews.length) {
         container.innerHTML = `<p class="movie-meta">No reviews yet. Be the first to review ${movie.title}!</p>`;
         return;
       }
-      container.innerHTML = state.reviews.map((r, index) => `
-        <div class="review-card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-            <strong>${r.name} <span class="genre-badge" style="margin-left:6px;">${r.tag}</span></strong>
-            <span class="star-accent">${"\u2605".repeat(r.rating)}${"\u2606".repeat(5 - r.rating)}</span>
+      container.innerHTML = state.reviews.map((r, index) => {
+        const canDelete = !currentUser || currentUser.username === r.name;
+        return `
+          <div class="review-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <strong>${r.name} <span class="genre-badge" style="margin-left:6px;">${r.tag}</span></strong>
+              <span class="star-accent">${"\u2605".repeat(r.rating)}${"\u2606".repeat(5 - r.rating)}</span>
+            </div>
+            <p>${r.text}</p>
+            <div class="review-footer-row">
+              <span class="movie-meta">${r.date}</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="like-btn ${r.likedByMe ? "liked" : ""}" onclick="handleLikeReview(${index})">
+                  ${r.likedByMe ? "&#9829;" : "&#9825;"} ${r.likes \vert{}\vert{} 0} </button>${canDelete ? `<button type="button" class="delete-review-btn" onclick="handleDeleteReview(${index})">Delete</button>` : ""}
+              </div>
+            </div>
           </div>
-          <p>${r.text}</p>
-          <div class="review-footer-row">
-            <span class="movie-meta">${r.date}</span>
-            <button type="button" class="like-btn ${r.likedByMe ? "liked" : ""}" onclick="handleLikeReview(${index})">
-              ${r.likedByMe ? "&#9829;" : "&#9825;"} ${r.likes || 0}
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     document.getElementById("review-form").addEventListener("submit", e => {
