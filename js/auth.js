@@ -72,3 +72,19 @@ function updateAuthNav() {
 }
 
 document.addEventListener("DOMContentLoaded", updateAuthNav);
+
+function resetPassword(identifier, newPassword) {
+  const users = getUsers();
+  const key = identifier.trim().toLowerCase();
+  const idx = users.findIndex(
+    u => u.email === key || u.username.toLowerCase() === key
+  );
+
+  if (idx === -1) {
+    return { ok: false, message: "No account found with that username or email." };
+  }
+
+  users[idx].password = newPassword;
+  localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+  return { ok: true, message: "Password updated! You can log in with your new password now." };
+}
