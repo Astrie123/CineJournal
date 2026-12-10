@@ -340,3 +340,17 @@ function toggleReviewLike(movieId, reviewIndex) {
   localStorage.setItem(key, JSON.stringify(saved));
   return saved.reviews;
 }
+
+/* ---------- Delete Review ---------- */
+function deleteReview(movieId, reviewIndex) {
+  const key = `cinejournal_movie_${movieId}`;
+  const movie = CINE_MOVIES.find(m => m.id === movieId);
+  const saved = JSON.parse(localStorage.getItem(key)) || {
+    rating: movie ? movie.defaultRating : 4,
+    reviews: []
+  };
+
+  saved.reviews.splice(reviewIndex, 1);
+  localStorage.setItem(key, JSON.stringify(saved));
+  return saved.reviews;
+}
