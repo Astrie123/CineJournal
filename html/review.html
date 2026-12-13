@@ -111,7 +111,6 @@
         <p id="detail-meta" class="subtitle"></p>
         <p id="detail-synopsis"></p>
 
-        <!-- Watched, Top 4 Favorites & Watchlist Buttons -->
         <div class="movie-actions">
           <button type="button" id="watched-btn" class="genre-btn">&#128065; Mark as Watched</button>
           <button type="button" id="favorite-btn" class="genre-btn">&#9825; Add to Top 4</button>
@@ -182,7 +181,6 @@
     const storageKey = `cinejournal_movie_${movie.id}`;
     let state = getMovieData(movie);
 
-    /* ---------- Watched, Top 4 & Watchlist Controls ---------- */
     const watchedBtn = document.getElementById("watched-btn");
     const favoriteBtn = document.getElementById("favorite-btn");
     const watchlistBtn = document.getElementById("watchlist-btn");
@@ -224,7 +222,6 @@
       syncActionButtons();
     });
 
-    /* ---------- Star Rating ---------- */
     function renderStars() {
       const row = document.getElementById("star-row");
       row.innerHTML = "";
@@ -242,7 +239,6 @@
       document.getElementById("rating-text").textContent = `Your Rating: ${state.rating}/5`;
     }
 
-    /* ---------- Reviews, Likes & Delete ---------- */
     function handleLikeReview(index) {
       const updated = toggleReviewLike(movie.id, index);
       if (updated) {
