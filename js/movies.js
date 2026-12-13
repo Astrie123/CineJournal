@@ -303,7 +303,6 @@ function toggleWatched(movieId) {
   return list;
 }
 
-/* ---------- Top 4 Favorites ---------- */
 function getFavorites() {
   return JSON.parse(localStorage.getItem("cinejournal_favorites")) || [];
 }
@@ -322,7 +321,6 @@ function toggleFavorite(movieId) {
   return { ok: true, favs };
 }
 
-/* ---------- Review Likes ---------- */
 function toggleReviewLike(movieId, reviewIndex) {
   const key = `cinejournal_movie_${movieId}`;
   const movie = CINE_MOVIES.find(m => m.id === movieId);
@@ -341,7 +339,6 @@ function toggleReviewLike(movieId, reviewIndex) {
   return saved.reviews;
 }
 
-/* ---------- Delete Review ---------- */
 function deleteReview(movieId, reviewIndex) {
   const key = `cinejournal_movie_${movieId}`;
   const movie = CINE_MOVIES.find(m => m.id === movieId);
