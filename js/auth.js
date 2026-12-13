@@ -1,4 +1,3 @@
-// Firebase keeps the real session. This copy lets pages read the user immediately.
 const AUTH_SESSION_KEY = "cinejournal_current_user";
 if (!firebase.apps.length) {
   firebase.initializeApp({
