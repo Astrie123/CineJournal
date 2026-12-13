@@ -37,7 +37,6 @@
 
     <p id="random-pick-result" class="subtitle"></p>
 
-    <!-- Stats + Top 4 Favorites Showcase -->
     <section class="profile-shelf">
       <div class="shelf-header">
         <div>
@@ -53,7 +52,6 @@
       <div id="favorites-grid" class="favorites-grid"></div>
     </section>
 
-    <!-- Search & Sort Controls -->
     <div class="catalog-toolbar">
       <h2 style="margin:0;">Featured Films</h2>
       <div class="search-sort-group">
@@ -206,12 +204,6 @@
       const picked = CINE_MOVIES.find(m => m.id === randomId);
       resultEl.innerHTML = `Tonight's pick: <strong style="color:var(--accent);">${picked.title}</strong> — <a href="review.html?movie=${picked.id}" style="text-decoration:underline;">Open details</a>`;
     });
-
-    renderFavoritesShelf();
-    renderHome();
-  </script>
-</body>
-</html>
 
     renderFavoritesShelf();
     renderHome();
